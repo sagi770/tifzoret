@@ -162,6 +162,72 @@ test('English word list flips the grid to LTR', async ({ page }) => {
   await expect(page.locator('#grid')).toHaveAttribute('dir', 'ltr');
 });
 
+/* ---------- one-page print fit ---------- */
+
+// A4 content height minus @page margins (1cm each) minus the safety allowance, in CSS px
+const PAGE_BUDGET_PX = (27.7 - 0.5) * 96 / 2.54;
+
+/** Replaces window.print with a stub that fires the before/afterprint events,
+ *  so the fit logic runs end-to-end without opening a real print dialog. */
+async function stubPrint(page) {
+  await page.evaluate(() => {
+    window.print = () => {
+      window.dispatchEvent(new Event('beforeprint'));
+      window.dispatchEvent(new Event('afterprint'));
+    };
+  });
+}
+
+const HOLIDAY_WORDS_20 =
+  'כותרת: חגי ישראל\nגודל: 15\nמילים: ' +
+  'ראש השנה, יום הכיפורים, סוכות, שמחת תורה, חנוכה, טו בשבט, פורים, פסח, ' +
+  'לג בעומר, שבועות, הושענא רבה, שמיני עצרת, ארבעת המינים, אוזני המן, ' +
+  'מצה, אפיקומן, סופגניות, סביבון, שופר, ביכורים';
+
+test('pickPrintScale returns the first step that fits, or the last with fits:false', async ({ page }) => {
+  const fitting = await page.evaluate(() =>
+    pickPrintScale(s => 1100 - s * 150, { pageHeightCm: 22, safetyCm: 0, pxPerCm: 96 / 2.54, steps: 4 }));
+  // maxPx ≈ 831.5; heights 1100, 950, 800 → step 2 is the first that fits
+  expect(fitting).toEqual({ step: 2, fits: true });
+
+  const impossible = await page.evaluate(() =>
+    pickPrintScale(() => 5000, { pageHeightCm: 22, safetyCm: 0, pxPerCm: 96 / 2.54, steps: 4 }));
+  expect(impossible).toEqual({ step: 3, fits: false });
+});
+
+test('20 holiday words are scaled to fit a single printed page', async ({ page }) => {
+  await page.fill('#words', HOLIDAY_WORDS_20);
+  await page.click('#btnGen');
+  await expect(page.locator('#bank .chip')).toHaveCount(20);
+  await stubPrint(page);
+  await page.click('#btnPrint');
+  await expect(page.locator('body')).toHaveAttribute('data-print-scale', /^[0-3]$/);
+  // re-measure at the chosen scale exactly the way the app does (cm-based, viewport-independent)
+  const height = await page.evaluate(() => {
+    const sim = document.createElement('div');
+    sim.className = 'sheet print-sim';
+    sim.setAttribute('data-print-scale', document.body.getAttribute('data-print-scale'));
+    const clone = document.getElementById('sheetBody').cloneNode(true);
+    clone.hidden = false;
+    sim.appendChild(clone);
+    document.body.appendChild(sim);
+    const h = sim.scrollHeight;
+    sim.remove();
+    return h;
+  });
+  expect(height).toBeLessThanOrEqual(PAGE_BUDGET_PX);
+});
+
+test('warns after printing when even the smallest scale overflows the page', async ({ page }) => {
+  await page.click('#btnSample');
+  await expect(page.locator('#sheetBody')).toBeVisible();
+  await page.evaluate(() => { PRINT_FIT.pageHeightCm = 5; });
+  await stubPrint(page);
+  await page.click('#btnPrint');
+  await expect(page.locator('body')).toHaveAttribute('data-print-scale', '3');
+  await expect(page.locator('#toast')).toContainText('חורגת מעמוד אחד');
+});
+
 test('print-solution checkbox appends the solution sheet in print', async ({ page }) => {
   await page.click('#btnSample');
   await page.check('#printSol');

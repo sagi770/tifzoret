@@ -251,7 +251,31 @@ footer a{color:var(--blue);font-weight:600}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ---------- הדפסה ---------- */
+/* סולם הקטנה לעמוד אחד — הדרגה נבחרת ב-JS לפי מדידה לפני ההדפסה */
+body{--pr-title:26pt;--pr-grid-w:16.5cm;--pr-meta-fs:14px;--pr-bank-mt:20px;
+  --pr-bank-h3:16px;--pr-chip-fs:15px;--pr-chip-pad:4px 14px;--pr-gap:8px}
+[data-print-scale="1"]{--pr-title:22pt;--pr-grid-w:15.5cm;--pr-meta-fs:13px;--pr-bank-mt:14px;
+  --pr-bank-h3:14px;--pr-chip-fs:13px;--pr-chip-pad:3px 10px;--pr-gap:6px}
+[data-print-scale="2"]{--pr-title:18pt;--pr-grid-w:14.5cm;--pr-meta-fs:12px;--pr-bank-mt:10px;
+  --pr-bank-h3:13px;--pr-chip-fs:12px;--pr-chip-pad:2px 8px;--pr-gap:5px}
+[data-print-scale="3"]{--pr-title:15pt;--pr-grid-w:13cm;--pr-meta-fs:11px;--pr-bank-mt:8px;
+  --pr-bank-h3:12px;--pr-chip-fs:11px;--pr-chip-pad:2px 7px;--pr-gap:4px}
+
+/* מיכל מדידה סמוי — חייב לשקף את חוקי ההדפסה שלמטה, ברוחב תוכן A4 */
+.print-sim{position:fixed;top:0;left:-9999px;width:19cm;visibility:hidden;pointer-events:none;
+  border:none;border-radius:0;padding:0}
+.print-sim h2{font-size:var(--pr-title)}
+.print-sim .meta-line{font-size:var(--pr-meta-fs)}
+.print-sim .grid{width:100%;max-width:var(--pr-grid-w);font-size:calc(var(--pr-grid-w) * 0.6 / var(--n))!important}
+.print-sim .bank{margin-top:var(--pr-bank-mt)}
+.print-sim .bank h3{font-size:var(--pr-bank-h3)}
+.print-sim .chips{gap:var(--pr-gap)}
+.print-sim .chip{font-size:var(--pr-chip-fs);padding:var(--pr-chip-pad)}
+
+@page{size:A4 portrait;margin:1cm}
 @media print{
+  /* iOS Safari מדפיס לפי רוחב הפריסה של המסך — קיבוע רוחב A4 מיישר מובייל לדסקטופ */
+  html{width:19cm}
   body{background:#fff}
   body::after{display:none}
   .no-print{display:none!important}
@@ -259,11 +283,15 @@ footer a{color:var(--blue);font-weight:600}
   main.app{display:block}
   .panel{border:none;box-shadow:none;padding:0}
   .sheet{border:none;border-radius:0;padding:0}
-  .grid{width:100%;max-width:16.5cm;font-size:calc(10cm / var(--n))!important}
+  .grid{width:100%;max-width:var(--pr-grid-w);font-size:calc(var(--pr-grid-w) * 0.6 / var(--n))!important}
   .cell{border-color:#9AA7BC}
-  .chip{cursor:default}
+  .meta-line{font-size:var(--pr-meta-fs)}
+  .bank{margin-top:var(--pr-bank-mt)}
+  .bank h3{font-size:var(--pr-bank-h3)}
+  .chips{gap:var(--pr-gap)}
+  .chip{cursor:default;font-size:var(--pr-chip-fs);padding:var(--pr-chip-pad)}
   body.print-sol .solution-sheet{display:block;page-break-before:always}
-  .sheet h2{font-size:26pt}
+  .sheet h2{font-size:var(--pr-title)}
 }
 </style>
 </head>
@@ -624,6 +652,28 @@ const AI_SERVICES = {
   perplexity: q => 'https://www.perplexity.ai/search?q=' + encodeURIComponent(q)
 };
 
+/* ---------- התאמת הדפסה לעמוד אחד ---------- */
+const PRINT_FIT = {
+  pageHeightCm: 27.7,  /* גובה תוכן A4 בניכוי שוליים של 1 ס"מ */
+  safetyCm: 0.5,       /* מרווח ביטחון — iOS מתעלם מ-@page ומוסיף שוליים משלו */
+  pxPerCm: 96 / 2.54,
+  steps: 4             /* 0 = רגיל, 1–3 = הקטנה הדרגתית */
+};
+
+function maxPrintHeightPx(fit){
+  return (fit.pageHeightCm - fit.safetyCm) * fit.pxPerCm;
+}
+
+/* measure(step) מחזירה גובה בפיקסלים; מוחזרת הדרגה הראשונה שנכנסת לעמוד */
+function pickPrintScale(measure, fit){
+  fit = fit || PRINT_FIT;
+  const maxPx = maxPrintHeightPx(fit);
+  for(let s = 0; s < fit.steps; s++){
+    if(measure(s) <= maxPx) return {step: s, fits: true};
+  }
+  return {step: fit.steps - 1, fits: false};
+}
+
 /* =========================================================
    חלק ב' — ממשק
    ========================================================= */
@@ -789,9 +839,40 @@ if (typeof document !== 'undefined') (function(){
     document.body.classList.toggle('print-sol', els.printSol.checked);
   });
 
+  /* ---------- הדפסה בעמוד אחד ---------- */
+  let fitDone = false, printOverflow = false;
+
+  function fitPrintToPage(){
+    if(!current) return;
+    const sim = document.createElement('div');
+    sim.className = 'sheet print-sim';
+    sim.setAttribute('aria-hidden','true');
+    const clone = els.sheetBody.cloneNode(true);
+    clone.hidden = false;
+    sim.appendChild(clone);
+    document.body.appendChild(sim);
+    const res = pickPrintScale(step => {
+      sim.setAttribute('data-print-scale', String(step));
+      return sim.scrollHeight;
+    });
+    sim.remove();
+    document.body.setAttribute('data-print-scale', String(res.step));
+    printOverflow = !res.fits;
+  }
+
   els.btnPrint.addEventListener('click', ()=>{
     if(!current){ toast('קודם יוצרים תפזורת 🙂'); return; }
+    fitPrintToPage();
+    fitDone = true;
     window.print();
+  });
+  window.addEventListener('beforeprint', ()=>{ if(!fitDone) fitPrintToPage(); });
+  window.addEventListener('afterprint', ()=>{
+    fitDone = false;
+    if(printOverflow){
+      printOverflow = false;
+      toast('שימו לב: ההדפסה חורגת מעמוד אחד — נסו להקטין את הטבלה או את מספר המילים');
+    }
   });
 
   els.clear.addEventListener('click', ()=>{
