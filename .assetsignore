@@ -1,0 +1,18 @@
+# Only the actual site files should be uploaded as assets (gitignore syntax).
+**/node_modules
+**/.git
+**/.claude
+**/.DS_Store
+tests
+scripts
+test-results
+playwright-report
+playwright.config.js
+package.json
+package-lock.json
+wrangler.jsonc
+.assetsignore
+.gitignore
+README.md
+CLAUDE.md
+LICENSE
