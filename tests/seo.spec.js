@@ -57,6 +57,18 @@ test('robots.txt, sitemap.xml and llms.txt are served', async ({ request }) => {
   expect(await llms.text()).toContain('כותרת:');
 });
 
+test('footer has author credit and GitHub link', async ({ page }) => {
+  for (const path of ['/index.html', '/help.html']) {
+    await page.goto(path);
+    const footer = page.locator('footer');
+    await expect(footer).toContainText('Built with ❤️ by Sagi Tawil');
+    await expect(footer.locator('a[href="https://github.com/sagi770/tifzoret"]'))
+      .toContainText('GitHub');
+    await expect(footer.locator('a[href="https://x-technologies.co.il/"]'))
+      .toContainText('Sagi Tawil');
+  }
+});
+
 test('favicon and 404 page exist', async ({ request }) => {
   expect((await request.get('/assets/favicon.svg')).ok()).toBe(true);
   const nf = await request.get('/404.html');

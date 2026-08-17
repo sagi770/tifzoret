@@ -97,11 +97,11 @@ body{
   background-size:26px 26px;
   min-height:100vh;
 }
-body::after{ /* קו שוליים אדום, כמו במחברת */
+body::after{ /* קו שוליים אדום, כמו במחברת — רק כשיש שוליים פנויים */
   content:"";position:fixed;top:0;bottom:0;right:64px;width:2px;
-  background:rgba(217,83,74,.4);pointer-events:none;
+  background:rgba(217,83,74,.4);pointer-events:none;display:none;
 }
-@media (max-width:900px){ body::after{display:none} }
+@media (min-width:1320px){ body::after{display:block} }
 
 .wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
 
@@ -417,6 +417,9 @@ footer a{color:var(--blue);font-weight:600}
 <footer class="no-print">
   כלי חינמי, עובד כולו בדפדפן — בלי שרת ובלי שמירת מידע ·
   <a href="help.html">מדריך שימוש ופרומפט ל-AI</a>
+  <br>
+  Built with ❤️ by <a href="https://x-technologies.co.il/" target="_blank" rel="noopener">Sagi Tawil</a> ·
+  <a href="https://github.com/sagi770/tifzoret" target="_blank" rel="noopener">Edit it via GitHub</a>
 </footer>
 </div>
 

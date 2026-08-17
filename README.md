@@ -2,7 +2,9 @@
 
 **Free Hebrew word-search (תפזורת) worksheet generator — paste a word list, get a printable worksheet.**
 
-🔗 **Live:** https://tifzoret.x-technologies.co.il/
+🔗 **Live:** https://tifzoret.x-technologies.co.il/ · **Repo:** https://github.com/sagi770/tifzoret
+
+Built with ❤️ by [Sagi Tawil](https://x-technologies.co.il/).
 
 A single-page, zero-dependency web app for teachers and parents. Paste any word list — including an answer copied straight from ChatGPT, Claude, or Gemini — and get a print-ready worksheet: letter grid, word bank, and a separate solution page.
 
