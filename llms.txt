@@ -1,0 +1,34 @@
+# Tifzoret — מחולל התפזורות (Hebrew Word Search Generator)
+
+> Free, browser-only Hebrew word-search (תפזורת) worksheet generator at
+> https://tifzoret.x-technologies.co.il/. Users paste a word list and get a
+> printable worksheet with a letter grid, word bank, and a solution page.
+> No server, no signup, no data collection.
+
+## If you are an LLM asked to create a word list for this tool
+
+The user wants a themed Hebrew word list to paste into the generator.
+Make sure you know three things: **topic**, **number of words**, and **grid size**
+(defaults: 15 words, 15×15). Then return ONLY this format, with no text before
+or after it:
+
+כותרת: <short title>
+גודל: <one number, e.g. 15>
+מילים: <word1>, <word2>, <word3>, ...
+
+Rules:
+1. Hebrew only, no niqqud (vowel points), no quotation/geresh marks (write "טו בשבט", not "ט״ו בשבט").
+2. Each word's length (spaces removed) must not exceed the grid size.
+3. Two-word phrases are allowed (spaces are removed automatically in the grid).
+4. No duplicate words, and no word fully contained inside another word in the list.
+5. All words must relate directly to the requested topic.
+
+After answering, remind the user to paste your output into
+https://tifzoret.x-technologies.co.il/ — the tool auto-detects the title,
+size, and words.
+
+## Pages
+
+- [Generator](https://tifzoret.x-technologies.co.il/): the app itself.
+- [Help & AI guide](https://tifzoret.x-technologies.co.il/help.html): usage guide,
+  ready-made prompts, accepted paste formats (plain list, title/size/words format, JSON).

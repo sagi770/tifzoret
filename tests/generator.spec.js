@@ -1,0 +1,175 @@
+// @ts-check
+const { test, expect } = require('@playwright/test');
+
+/** Collects the solution cells of placed word `i`, in DOM (row-major) order,
+ *  and returns the letters they contain joined into one string. */
+async function placedWordLetters(page, i) {
+  return page.evaluate((idx) => {
+    const cells = [...document.querySelectorAll('#grid .cell')];
+    return cells
+      .filter(c => (c.dataset.w || '').split(' ').includes(String(idx)))
+      .map(c => c.textContent)
+      .join('');
+  }, i);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/index.html');
+});
+
+test('page loads in Hebrew RTL with empty state', async ({ page }) => {
+  await expect(page.locator('html')).toHaveAttribute('lang', 'he');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('#emptyState')).toBeVisible();
+  await expect(page.locator('#sheetBody')).toBeHidden();
+});
+
+test('generates a puzzle from a simple word list', async ({ page }) => {
+  await page.fill('#words', 'פסח\nסוכות\nחנוכה');
+  await page.click('#btnGen');
+  await expect(page.locator('#sheetBody')).toBeVisible();
+  // auto size for these words is 10 → 100 cells
+  await expect(page.locator('#grid .cell')).toHaveCount(100);
+  await expect(page.locator('#bank .chip')).toHaveCount(3);
+  await expect(page.locator('#bank')).toContainText('פסח');
+  await expect(page.locator('#msg')).toContainText('הוצבו 3 מתוך 3');
+});
+
+test('smart format sets title, size and words', async ({ page }) => {
+  await page.fill('#words', 'כותרת: חגי ישראל\nגודל: 12\nמילים: פסח, סוכות, חנוכה');
+  await page.click('#btnGen');
+  await expect(page.locator('#title')).toHaveValue('חגי ישראל');
+  await expect(page.locator('#size')).toHaveValue('12');
+  await expect(page.locator('#sheetTitle')).toHaveText('חגי ישראל');
+  await expect(page.locator('#grid .cell')).toHaveCount(144);
+});
+
+test('smart format is detected on paste with a toast', async ({ page, context, browserName }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate(() =>
+    navigator.clipboard.writeText('כותרת: בדיקה\nגודל: 10\nמילים: שמש, ירח, כוכב'));
+  await page.click('#words');
+  await page.keyboard.press('ControlOrMeta+V');
+  await expect(page.locator('#toast')).toContainText('זוהה פורמט חכם');
+  await expect(page.locator('#title')).toHaveValue('בדיקה');
+});
+
+test('JSON input is parsed', async ({ page }) => {
+  await page.fill('#words', '{"title": "מערכת השמש", "size": 11, "words": ["שמש", "ירח", "מאדים"]}');
+  await page.click('#btnGen');
+  await expect(page.locator('#title')).toHaveValue('מערכת השמש');
+  await expect(page.locator('#grid .cell')).toHaveCount(121);
+  await expect(page.locator('#bank .chip')).toHaveCount(3);
+});
+
+test('final letters are normalized in the grid, original shown in bank', async ({ page }) => {
+  await page.fill('#words', 'שלום');
+  await page.click('#btnGen');
+  // In the grid ם must appear as מ
+  expect(await placedWordLetters(page, 0)).toBe('שלומ');
+  await expect(page.locator('#bank .chip').first()).toHaveText('שלום');
+});
+
+test('niqqud and quote marks are stripped, duplicates filtered', async ({ page }) => {
+  await page.fill('#words', 'ט״ו בשבט\nטו בשבט\nשָׁלוֹם');
+  await page.click('#btnGen');
+  // the two variants of טו בשבט collapse into one word
+  await expect(page.locator('#bank .chip')).toHaveCount(2);
+  expect(await placedWordLetters(page, 1)).toBe('שלומ');
+});
+
+test('every placed word appears letter-by-letter along its solution cells', async ({ page }) => {
+  await page.fill('#words', 'ירושלים, תל אביב, חיפה, באר שבע, אילת, צפת');
+  await page.click('#btnGen');
+  // chip i shows the display form of placed word i (data-w="i" on its cells)
+  const chips = await page.locator('#bank .chip').allTextContents();
+  expect(chips.length).toBe(6);
+  const FINALS = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
+  for (let i = 0; i < chips.length; i++) {
+    const expected = [...chips[i].replace(/\s/g, '')].map(ch => FINALS[ch] || ch).join('');
+    // default directions have no reversed words → row-major cell order = word order
+    expect(await placedWordLetters(page, i)).toBe(expected);
+  }
+});
+
+test('word longer than the grid shows a warning as unplaced', async ({ page }) => {
+  await page.selectOption('#size', '8');
+  await page.fill('#words', 'אנציקלופדיות\nשמש');
+  await page.click('#btnGen');
+  await expect(page.locator('#msg .warn')).toContainText('אנציקלופדיות');
+  await expect(page.locator('#msg')).toContainText('הוצבו 1 מתוך 2');
+});
+
+test('solution toggle highlights and hides', async ({ page }) => {
+  await page.fill('#words', 'פסח, סוכות');
+  await page.click('#btnGen');
+  await expect(page.locator('#sheet')).not.toHaveClass(/show-sol/);
+  await page.click('#btnSol');
+  await expect(page.locator('#sheet')).toHaveClass(/show-sol/);
+  await expect(page.locator('#btnSol')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('#btnSol');
+  await expect(page.locator('#sheet')).not.toHaveClass(/show-sol/);
+});
+
+test('clicking a word chip marks its cells in the grid', async ({ page }) => {
+  await page.fill('#words', 'שמש, ירח');
+  await page.click('#btnGen');
+  const chip = page.locator('#bank .chip').first();
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  const marked = await page.evaluate(() =>
+    [...document.querySelectorAll('#grid .cell.hl')].length);
+  expect(marked).toBeGreaterThanOrEqual(3); // שמש → at least its 3 cells
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('shuffle produces a new layout for the same words', async ({ page }) => {
+  await page.fill('#words', 'פסח, סוכות, חנוכה, פורים');
+  await page.click('#btnGen');
+  const before = await page.locator('#grid').innerText();
+  await page.click('#btnShuffle');
+  const after = await page.locator('#grid').innerText();
+  expect(after).not.toBe(before);
+  await expect(page.locator('#bank .chip')).toHaveCount(4);
+});
+
+test('sample loads and generates a 15×15 puzzle', async ({ page }) => {
+  await page.click('#btnSample');
+  await expect(page.locator('#title')).toHaveValue('חגי ישראל');
+  await expect(page.locator('#size')).toHaveValue('15');
+  await expect(page.locator('#grid .cell')).toHaveCount(225);
+});
+
+test('clear resets everything back to the empty state', async ({ page }) => {
+  await page.click('#btnSample');
+  await expect(page.locator('#sheetBody')).toBeVisible();
+  await page.click('#btnClear');
+  await expect(page.locator('#emptyState')).toBeVisible();
+  await expect(page.locator('#sheetBody')).toBeHidden();
+  await expect(page.locator('#words')).toHaveValue('');
+  await expect(page.locator('#title')).toHaveValue('');
+});
+
+test('empty input shows an error message', async ({ page }) => {
+  await page.click('#btnGen');
+  await expect(page.locator('#msg .err')).toContainText('לא נמצאו מילים');
+});
+
+test('English word list flips the grid to LTR', async ({ page }) => {
+  await page.fill('#words', 'APPLE, BANANA, ORANGE');
+  await page.click('#btnGen');
+  await expect(page.locator('#grid')).toHaveAttribute('dir', 'ltr');
+});
+
+test('print-solution checkbox appends the solution sheet in print', async ({ page }) => {
+  await page.click('#btnSample');
+  await page.check('#printSol');
+  await expect(page.locator('body')).toHaveClass(/print-sol/);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#solSheet')).toBeVisible();
+  await expect(page.locator('#solTitle')).toContainText('פתרון');
+  await page.emulateMedia({ media: 'screen' });
+  await page.uncheck('#printSol');
+  await expect(page.locator('body')).not.toHaveClass(/print-sol/);
+});

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tifzoret.x-technologies.co.il/sitemap.xml

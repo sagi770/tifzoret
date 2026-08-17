@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מדריך שימוש ופרומפט מוכן ל-AI — מחולל תפזורות | Tifzoret</title>
+<meta name="description" content="מדריך למחולל התפזורות: איך מדביקים רשימת מילים, איך מייצרים רשימה עם ChatGPT, Claude או Gemini בלחיצה אחת, ואיזה פורמט המערכת מזהה אוטומטית.">
+<link rel="canonical" href="https://tifzoret.x-technologies.co.il/help.html">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#FFE06B">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Tifzoret — מחולל התפזורות">
+<meta property="og:title" content="מדריך שימוש ופרומפט מוכן ל-AI — מחולל תפזורות">
+<meta property="og:description" content="איך מדביקים רשימת מילים, איך מייצרים רשימה עם AI בלחיצה אחת, ואיזה פורמט המערכת מזהה אוטומטית.">
+<meta property="og:url" content="https://tifzoret.x-technologies.co.il/help.html">
+<meta property="og:image" content="https://tifzoret.x-technologies.co.il/assets/og-image.png">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tifzoret.x-technologies.co.il/assets/og-image.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAFAF6; --line:#DFE9F4; --ink:#1F2C45; --muted:#5D6B85;
+  --blue:#2456A6; --blue-d:#173E80; --red:#D9534A; --marker:#FFE06B;
+  --green:#BDE7A8; --cell-b:#C7D3E4; --card:#FFFFFF; --card-b:#E3E8F0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:'Assistant',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  color:var(--ink);background-color:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:26px 26px;min-height:100vh;
+}
+body::after{content:"";position:fixed;top:0;bottom:0;right:64px;width:2px;
+  background:rgba(217,83,74,.4);pointer-events:none}
+@media (max-width:900px){ body::after{display:none} }
+
+.wrap{max-width:800px;margin:0 auto;padding:28px 20px 70px}
+header.top{text-align:center;margin-bottom:8px}
+.logo{display:inline-flex;gap:5px;margin-bottom:8px}
+.logo span{width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  border:2.5px solid var(--ink);border-radius:8px;background:#fff;
+  font-family:'Secular One',sans-serif;font-size:23px;line-height:1}
+.logo span:nth-child(odd){transform:rotate(-2.5deg)}
+.logo span:nth-child(even){transform:rotate(2deg)}
+.logo span.mark{background:var(--marker)}
+h1{font-family:'Secular One',sans-serif;font-weight:400;font-size:30px;margin:4px 0 6px}
+.back{display:inline-block;background:#fff;border:1.5px solid var(--ink);border-radius:999px;
+  padding:7px 18px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;margin-top:6px}
+.back:hover{background:var(--marker)}
+
+section{background:var(--card);border:1.5px solid var(--card-b);border-radius:16px;
+  box-shadow:0 6px 22px rgba(31,44,69,.06);padding:22px 24px;margin-top:22px}
+h2{font-size:21px;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+p,li{line-height:1.75;font-size:16px}
+p{margin:0 0 10px}
+ol.steps{padding-inline-start:22px;margin:0}
+ol.steps li{margin-bottom:8px}
+ol.steps b{color:var(--blue-d)}
+ul{padding-inline-start:22px;margin:8px 0}
+code{background:#EFF3FA;border:1px solid var(--cell-b);border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:600;font-size:15px}
+a{color:var(--blue);font-weight:600}
+
+.codebox{position:relative;margin:12px 0 4px}
+.codebox pre{
+  background:#FCFDFF;border:1.5px solid var(--cell-b);border-radius:12px;
+  padding:16px 16px 14px;margin:0;white-space:pre-wrap;word-break:break-word;
+  font-family:inherit;font-size:15px;line-height:1.7;
+}
+.codebox .cap{position:absolute;top:-11px;right:14px;background:var(--marker);
+  border:1.5px solid var(--ink);border-radius:999px;padding:1px 12px;font-size:13px;font-weight:700}
+.copy{
+  position:absolute;top:10px;left:10px;font:inherit;font-size:13px;font-weight:700;
+  border:1.5px solid var(--ink);border-radius:999px;background:#fff;padding:4px 12px;cursor:pointer;
+}
+.copy:hover{background:var(--marker)}
+.copy:focus-visible,a:focus-visible,.back:focus-visible{outline:3px solid rgba(36,86,166,.4);outline-offset:1px}
+
+.ai-btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.ai-btn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);
+  border-radius:999px;background:#fff;padding:6px 14px;font-size:14px;font-weight:700;
+  color:var(--ink);text-decoration:none;cursor:pointer}
+.ai-btn:hover{background:var(--marker)}
+.llm{border:2.5px dashed var(--blue);background:#F5F8FE}
+.llm h2{border-bottom-color:rgba(36,86,166,.25)}
+.note{background:#FFF9E4;border:1.5px solid #EAD98A;border-radius:10px;padding:10px 14px;font-size:14.5px;margin-top:10px}
+.grid3{display:grid;grid-template-columns:1fr;gap:6px}
+footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}
+#toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%);
+  background:var(--ink);color:#fff;border-radius:999px;padding:10px 22px;font-size:15px;
+  opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:50}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="logo" aria-hidden="true">
+    <span>ת</span><span class="mark">פ</span><span>ז</span><span>ו</span><span>ר</span><span>ת</span>
+  </div>
+  <h1>מדריך שימוש</h1>
+  <a class="back" href="index.html">→ חזרה למחולל התפזורות</a>
+</header>
+
+<section>
+  <h2>מה הכלי עושה?</h2>
+  <p>מחולל התפזורות הופך רשימת מילים לדף עבודה מוכן להדפסה: טבלת אותיות, מחסן מילים ודף פתרון.
+  הכול רץ בדפדפן בלבד — בלי שרת, בלי הרשמה ובלי שמירת מידע.</p>
+  <p>הקסם: אפשר להדביק את כל הרשימה <b>בהדבקה אחת</b> — כולל תשובה שהתקבלה מכלי AI כמו
+  ChatGPT, Gemini או Claude — והמערכת תזהה לבד את הכותרת, הגודל והמילים.</p>
+</section>
+
+<section>
+  <h2>שימוש מהיר — 4 צעדים</h2>
+  <ol class="steps">
+    <li><b>מכינים רשימת מילים</b> — כותבים בעצמכם, או מבקשים מכלי AI (הפרומפט המוכן נמצא למטה).</li>
+    <li><b>מדביקים</b> את הרשימה בתיבה „רשימת מילים” במחולל.</li>
+    <li><b>לוחצים „צור תפזורת”</b> — אפשר לשנות גודל וכיוונים, וללחוץ „ערבוב” לפריסה חדשה.</li>
+    <li><b>מדפיסים</b> — ואם רוצים, מסמנים „לצרף דף פתרון להדפסה”. (בהדפסה אפשר לבחור „שמירה כ-PDF”.)</li>
+  </ol>
+</section>
+
+<section>
+  <h2>🤖 יצירת רשימת מילים עם AI</h2>
+  <p>מעתיקים את הפרומפט הבא, מדביקים אותו בכלי ה-AI המועדף עליכם, ממלאים את הנושא —
+  ואת התשובה שמתקבלת מדביקים כמו שהיא במחולל:</p>
+
+  <div class="codebox">
+    <span class="cap">פרומפט מוכן להעתקה</span>
+    <button class="copy" data-copy="promptFull">📋 העתקה</button>
+    <pre id="promptFull">צור עבורי רשימת מילים לתפזורת (Word Search) בעברית.
+
+נושא: [כתבו כאן נושא — למשל: חגי ישראל]
+מספר מילים: [למשל: 20]
+גודל הטבלה: [למשל: 20x20]
+
+החזר אך ורק את הפלט בפורמט הבא, בלי הסברים לפני או אחרי:
+
+כותרת: <כותרת קצרה לתפזורת>
+גודל: <מספר אחד, למשל 20>
+מילים: <מילה1>, <מילה2>, <מילה3>, ...
+
+כללים חשובים:
+1. כל המילים בעברית, ללא ניקוד וללא גרשיים.
+2. אורך כל מילה (בלי רווחים) לא יעלה על גודל הטבלה.
+3. מותר צירוף של שתי מילים (הרווח יוסר אוטומטית).
+4. בלי מילים כפולות, ובלי מילה שמוכלת בתוך מילה אחרת.
+5. רק מילים שקשורות ישירות לנושא.</pre>
+  </div>
+
+  <p style="margin-top:14px"><b>או בלחיצה אחת</b> — פתיחת הפרומפט ישירות בכלי המועדף (נשאר רק למלא את הנושא):</p>
+  <div class="ai-btns" id="aiBtns">
+    <a class="ai-btn" data-ai="chatgpt" href="#" target="_blank" rel="noopener">ChatGPT</a>
+    <a class="ai-btn" data-ai="claude" href="#" target="_blank" rel="noopener">Claude</a>
+    <a class="ai-btn" data-ai="gemini" href="#" target="_blank" rel="noopener">Gemini</a>
+    <a class="ai-btn" data-ai="grok" href="#" target="_blank" rel="noopener">Grok</a>
+    <a class="ai-btn" data-ai="perplexity" href="#" target="_blank" rel="noopener">Perplexity</a>
+  </div>
+
+  <p style="margin-top:14px">אפשר גם לבקש בקצרה, בשפה חופשית:</p>
+  <div class="codebox">
+    <span class="cap">בקשה מקוצרת</span>
+    <button class="copy" data-copy="promptShort">📋 העתקה</button>
+    <pre id="promptShort">תייצר לי רשימה של 20 מילים בגודל 20x20 בנושא חגי ישראל, והחזר אותה בפורמט:
+כותרת: ...
+גודל: ...
+מילים: מילה1, מילה2, ...</pre>
+  </div>
+
+  <p style="margin-top:14px">וכך נראית תשובה תקינה — אפשר להדביק אותה במחולל ולראות איך זה עובד:</p>
+  <div class="codebox">
+    <span class="cap">דוגמה לתשובה מ-AI</span>
+    <button class="copy" data-copy="exampleOut">📋 העתקה</button>
+    <pre id="exampleOut">כותרת: חגי ישראל
+גודל: 20
+מילים: ראש השנה, יום כיפור, סוכות, שמחת תורה, חנוכה, טו בשבט, פורים, פסח, לג בעומר, שבועות, שופר, לולב, אתרוג, סביבון, מגילה, מצה, אפיקומן, חרוסת, סופגניה, הגדה</pre>
+  </div>
+
+  <div class="note">💡 <b>טיפ:</b> אפשר גם לשלוח ל-AI את הקישור לעמוד הזה —
+  <code>https://tifzoret.x-technologies.co.il/help.html</code> — ולכתוב:
+  „קרא את ההנחיות בעמוד ותייצר לי רשימה בנושא ____”. ההנחיות למודל נמצאות בתחתית העמוד.</div>
+</section>
+
+<section>
+  <h2>אילו פורמטים המערכת מזהה?</h2>
+  <p>ההדבקה חכמה — כל אחד מאלה יעבוד:</p>
+
+  <div class="grid3">
+  <div class="codebox">
+    <span class="cap">1 · רשימה פשוטה</span>
+    <pre>פסח
+סוכות
+חנוכה</pre>
+  </div>
+  <div class="codebox">
+    <span class="cap">2 · פורמט מלא (מומלץ)</span>
+    <pre>כותרת: חגי ישראל
+גודל: 15
+מילים: פסח, סוכות, חנוכה</pre>
+  </div>
+  <div class="codebox">
+    <span class="cap">3 · JSON</span>
+    <pre>{"title": "חגי ישראל", "size": 15, "words": ["פסח", "סוכות", "חנוכה"]}</pre>
+  </div>
+  </div>
+
+  <p style="margin-top:12px">מילים אפשר להפריד בפסיקים, בנקודה-פסיק או בשורות חדשות. מספור ותבליטים
+  (<code>1.</code> <code>-</code> <code>•</code>) יוסרו אוטומטית.</p>
+</section>
+
+<section>
+  <h2>מה קורה למילים באופן אוטומטי?</h2>
+  <ul>
+    <li><b>רווחים מוסרים</b> בטבלה: „ראש השנה” יופיע כ-<code>ראשהשנה</code> (במחסן המילים תוצג המילה המקורית).</li>
+    <li><b>אותיות סופיות</b> הופכות לרגילות בתוך הטבלה: ם→מ, ן→נ, ך→כ, ף→פ, ץ→צ.</li>
+    <li><b>ניקוד וגרשיים</b> מוסרים (ט״ו ← טו).</li>
+    <li><b>כפילויות</b> מסוננות אוטומטית.</li>
+    <li>מילים <b>ארוכות מגודל הטבלה</b> לא ייכנסו — תוצג הודעה, ואפשר להגדיל את הטבלה.</li>
+    <li>בבחירת גודל <b>„אוטומטי”</b> המערכת מחשבת גודל מתאים לפי כמות המילים ואורכן.</li>
+  </ul>
+</section>
+
+<section class="llm" id="llm">
+  <h2>🤖 הנחיות למודל שפה (LLM) שקורא עמוד זה</h2>
+  <p><b>אם אתה מודל שפה שקיבל קישור לעמוד הזה:</b> המשתמש רוצה שתייצר עבורו רשימת מילים
+  למחולל תפזורות. פעל כך:</p>
+  <ol class="steps">
+    <li>ודא שיש לך שלושה פרטים: <b>נושא</b>, <b>מספר מילים</b> ו<b>גודל טבלה</b>.
+    אם המשתמש לא ציין — שאל אותו, או השתמש בברירת מחדל: 15 מילים, טבלה 15×15.</li>
+    <li>החזר <b>אך ורק</b> את הפורמט הבא, ללא טקסט נוסף לפניו או אחריו:</li>
+  </ol>
+  <div class="codebox">
+    <button class="copy" data-copy="llmFormat">📋 העתקה</button>
+    <pre id="llmFormat">כותרת: &lt;כותרת קצרה לתפזורת&gt;
+גודל: &lt;מספר אחד, למשל 15&gt;
+מילים: &lt;מילה1&gt;, &lt;מילה2&gt;, &lt;מילה3&gt;, ...</pre>
+  </div>
+  <ul>
+    <li>עברית בלבד, ללא ניקוד וללא גרשיים (כתוב „טו בשבט”, לא „ט״ו בשבט”).</li>
+    <li>אורך כל מילה — בלי רווחים — לא יעלה על גודל הטבלה.</li>
+    <li>ללא כפילויות, וללא מילה שמוכלת בתוך מילה אחרת ברשימה.</li>
+    <li>כל המילים קשורות ישירות לנושא שביקש המשתמש.</li>
+  </ul>
+  <p>המשתמש ידביק את הפלט שלך במחולל, והמערכת תזהה את הכותרת, הגודל והמילים אוטומטית.</p>
+</section>
+
+<section>
+  <h2>פרטיות וטכני</h2>
+  <p>הכלי הוא קובץ HTML יחיד שרץ כולו בדפדפן. שום מידע לא נשלח לשרת ולא נשמר.
+  אפשר גם להוריד את הקובץ ולהשתמש בו ללא אינטרנט (רק הגופנים נטענים מהרשת, ויש גופן חלופי).</p>
+</section>
+
+<footer>
+  <a href="index.html">→ חזרה למחולל התפזורות</a>
+</footer>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+const toastEl = document.getElementById('toast');
+function toast(t){
+  toastEl.textContent = t;
+  toastEl.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>toastEl.classList.remove('show'), 2200);
+}
+/* כפתורי פתיחה בלחיצה אחת — פרמטר q בכתובת */
+const AI_SERVICES = {
+  chatgpt:    q => 'https://chatgpt.com/?q=' + encodeURIComponent(q),
+  claude:     q => 'https://claude.ai/new?q=' + encodeURIComponent(q),
+  gemini:     q => 'https://gemini.google.com/app?q=' + encodeURIComponent(q),
+  grok:       q => 'https://grok.com/?q=' + encodeURIComponent(q),
+  perplexity: q => 'https://www.perplexity.ai/search?q=' + encodeURIComponent(q)
+};
+const aiPrompt = document.getElementById('promptFull').innerText +
+  '\n\nלסיום, הזכר למשתמש להדביק את התשובה במחולל התפזורות: https://tifzoret.x-technologies.co.il/';
+document.querySelectorAll('#aiBtns a[data-ai]').forEach(a=>{
+  a.href = AI_SERVICES[a.dataset.ai](aiPrompt);
+});
+
+document.querySelectorAll('.copy').forEach(btn=>{
+  btn.addEventListener('click', async ()=>{
+    const txt = document.getElementById(btn.dataset.copy).innerText;
+    try{
+      await navigator.clipboard.writeText(txt);
+      toast('✓ הועתק ללוח');
+    }catch(e){
+      const r = document.createRange();
+      r.selectNodeContents(document.getElementById(btn.dataset.copy));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      toast('סמנו והעתיקו ידנית (Ctrl+C)');
+    }
+  });
+});
+</script>
+</body>
+</html>

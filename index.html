@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחולל תפזורות חינמי בעברית — יוצרים דף עבודה בהדבקה אחת | Tifzoret</title>
+<meta name="description" content="מחולל תפזורות חינמי בעברית: מדביקים רשימת מילים (גם מ-ChatGPT, Claude או Gemini), מקבלים תפזורת מוכנה להדפסה עם דף פתרון. בלי הרשמה, הכול בדפדפן.">
+<link rel="canonical" href="https://tifzoret.x-technologies.co.il/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#FFE06B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tifzoret — מחולל התפזורות">
+<meta property="og:title" content="מחולל תפזורות חינמי בעברית — יוצרים דף עבודה בהדבקה אחת">
+<meta property="og:description" content="מדביקים רשימת מילים (גם מ-ChatGPT, Claude או Gemini) ומקבלים תפזורת מוכנה להדפסה עם דף פתרון. חינמי, בלי הרשמה, הכול בדפדפן.">
+<meta property="og:url" content="https://tifzoret.x-technologies.co.il/">
+<meta property="og:image" content="https://tifzoret.x-technologies.co.il/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="מחולל תפזורות חינמי בעברית — Tifzoret">
+<meta name="twitter:description" content="מדביקים רשימת מילים ומקבלים תפזורת מוכנה להדפסה עם דף פתרון. חינמי, הכול בדפדפן.">
+<meta name="twitter:image" content="https://tifzoret.x-technologies.co.il/assets/og-image.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "מחולל התפזורות — Tifzoret",
+  "alternateName": "Tifzoret — Hebrew Word Search Generator",
+  "url": "https://tifzoret.x-technologies.co.il/",
+  "description": "מחולל תפזורות חינמי בעברית: מדביקים רשימת מילים ומקבלים דף עבודה מוכן להדפסה עם דף פתרון.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "he",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ILS" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "מה זו תפזורת?",
+      "acceptedAnswer": { "@type": "Answer", "text": "תפזורת (Word Search) היא חידת מילים: טבלת אותיות שבתוכה מוסתרות מילים בכיוונים שונים — אופקי, אנכי ואלכסוני. המחולל יוצר מרשימת מילים דף עבודה מוכן להדפסה, כולל מחסן מילים ודף פתרון." }
+    },
+    {
+      "@type": "Question",
+      "name": "האם המחולל חינמי?",
+      "acceptedAnswer": { "@type": "Answer", "text": "כן. הכלי חינמי לחלוטין, רץ כולו בדפדפן, בלי הרשמה, בלי שרת ובלי שמירת מידע." }
+    },
+    {
+      "@type": "Question",
+      "name": "איך מכינים רשימת מילים עם AI כמו ChatGPT?",
+      "acceptedAnswer": { "@type": "Answer", "text": "כותבים נושא בתיבת ה-AI שבאתר ולוחצים על כפתור ChatGPT, Claude, Gemini, Grok או Perplexity — הפרומפט נפתח שם מוכן. את התשובה מדביקים במחולל, והמערכת מזהה לבד את הכותרת, הגודל והמילים." }
+    },
+    {
+      "@type": "Question",
+      "name": "האם אפשר להדפיס את התפזורת עם פתרון?",
+      "acceptedAnswer": { "@type": "Answer", "text": "כן. מסמנים \"לצרף דף פתרון להדפסה\" ולוחצים הדפסה — דף הפתרון מודפס בעמוד נפרד. אפשר גם לשמור כ-PDF מחלון ההדפסה." }
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAFAF6;
+  --line:#DFE9F4;
+  --ink:#1F2C45;
+  --muted:#5D6B85;
+  --blue:#2456A6;
+  --blue-d:#173E80;
+  --red:#D9534A;
+  --marker:#FFE06B;
+  --green:#BDE7A8;
+  --cell-b:#C7D3E4;
+  --card:#FFFFFF;
+  --card-b:#E3E8F0;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:'Assistant',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),
+                   linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:26px 26px;
+  min-height:100vh;
+}
+body::after{ /* קו שוליים אדום, כמו במחברת */
+  content:"";position:fixed;top:0;bottom:0;right:64px;width:2px;
+  background:rgba(217,83,74,.4);pointer-events:none;
+}
+@media (max-width:900px){ body::after{display:none} }
+
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 60px}
+
+/* ---------- כותרת ---------- */
+header.top{text-align:center;margin-bottom:26px}
+.logo{display:inline-flex;gap:6px;margin-bottom:10px}
+.logo span{
+  width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+  border:2.5px solid var(--ink);border-radius:10px;background:#fff;
+  font-family:'Secular One',sans-serif;font-size:30px;line-height:1;
+}
+.logo span:nth-child(odd){transform:rotate(-2.5deg)}
+.logo span:nth-child(even){transform:rotate(2deg)}
+.logo span.mark{background:var(--marker)}
+@media (max-width:480px){ .logo span{width:40px;height:40px;font-size:23px;border-radius:8px} }
+.tag{margin:4px 0 12px;color:var(--muted);font-size:17px}
+.help-link{
+  display:inline-block;background:#fff;border:1.5px solid var(--ink);border-radius:999px;
+  padding:7px 18px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;
+}
+.help-link:hover{background:var(--marker)}
+
+/* ---------- פריסה ---------- */
+main.app{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}
+@media (max-width:980px){ main.app{grid-template-columns:1fr} }
+.panel{background:var(--card);border:1.5px solid var(--card-b);border-radius:16px;
+  box-shadow:0 6px 22px rgba(31,44,69,.06);padding:20px}
+
+/* ---------- טופס ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;margin-bottom:6px;font-size:15px}
+input[type=text],select,textarea{
+  width:100%;border:1.5px solid var(--cell-b);border-radius:10px;background:#FCFDFF;
+  padding:10px 12px;font:inherit;color:var(--ink);
+}
+textarea{min-height:170px;resize:vertical;line-height:1.55}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible,.chip:focus-visible{
+  outline:3px solid rgba(36,86,166,.4);outline-offset:1px;border-color:var(--blue);
+}
+.hint{font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+.hint a{color:var(--blue);font-weight:600}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row .field{flex:1;min-width:130px}
+fieldset{border:1.5px solid var(--cell-b);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+fieldset legend{font-weight:700;font-size:14px;padding:0 6px}
+.checks{display:flex;gap:6px 16px;flex-wrap:wrap}
+.checks label{display:flex;align-items:center;gap:6px;font-size:14.5px;cursor:pointer}
+.checks input{accent-color:var(--blue);width:17px;height:17px}
+
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+button{
+  font:inherit;font-weight:700;border-radius:10px;cursor:pointer;
+  padding:10px 18px;border:2px solid var(--ink);background:#fff;color:var(--ink);
+  transition:transform .06s ease, background .15s ease;
+}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--blue);border-color:var(--blue-d);color:#fff;flex:1;min-width:150px;font-size:17px}
+button.primary:hover{background:var(--blue-d)}
+button.ghost{background:#fff}
+button.ghost:hover{background:var(--paper)}
+button.small{padding:7px 14px;font-size:14px}
+
+#msg{margin-top:12px;font-size:14.5px;line-height:1.55}
+#msg .warn{background:#FFF4E8;border:1.5px solid #F0C48C;border-radius:10px;padding:10px 12px;margin-top:8px}
+#msg .err{background:#FDEDEC;border:1.5px solid #EFB4AF;border-radius:10px;padding:10px 12px;margin-top:8px}
+#msg .ok{color:var(--muted)}
+
+/* ---------- דף העבודה ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .sp{flex:1}
+.toolbar label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer}
+.toolbar input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
+
+.sheet{background:#fff;border:1.5px solid var(--card-b);border-radius:12px;padding:26px 22px}
+.sheet h2{font-family:'Secular One',sans-serif;font-weight:400;text-align:center;
+  font-size:30px;margin:0 0 6px;letter-spacing:.5px}
+.meta-line{display:flex;justify-content:space-between;gap:20px;color:var(--muted);
+  font-size:14px;margin:0 4px 16px}
+.meta-line span{flex:1;border-bottom:1.5px dotted var(--cell-b);padding-bottom:3px;white-space:nowrap;overflow:hidden}
+
+.grid{
+  display:grid;grid-template-columns:repeat(var(--n),1fr);
+  width:min(100%,600px);margin:0 auto;border:2.5px solid var(--ink);background:#fff;
+  user-select:none;
+}
+.cell{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--cell-b);font-weight:700;line-height:1;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.show-sol .cell.sol{background:var(--marker);border-radius:6px}
+.cell.hl{background:var(--green)!important;border-radius:6px}
+
+.bank{margin-top:20px}
+.bank h3{font-size:16px;margin:0 0 10px;text-align:center;color:var(--muted);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{
+  border:1.5px solid var(--ink);border-radius:999px;background:#fff;
+  padding:4px 14px;font-size:15px;font-weight:600;cursor:pointer;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+.chip[aria-pressed="true"]{background:var(--green);text-decoration:line-through}
+.empty{
+  text-align:center;color:var(--muted);padding:70px 20px;font-size:16px;line-height:1.8;
+  border:2px dashed var(--cell-b);border-radius:12px;
+}
+.empty b{font-size:20px;display:block;margin-bottom:4px}
+
+.solution-sheet{display:none}
+
+/* ---------- בקשת רשימה מ-AI ---------- */
+.ai-share{border:2.5px dashed var(--blue);background:#F5F8FE;border-radius:12px;
+  padding:14px 14px 12px;margin-top:18px}
+.ai-share h3{margin:0 0 4px;font-size:16px}
+.ai-share p{margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.ai-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ai-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1.5px solid var(--ink);border-radius:999px;background:#fff;
+  padding:6px 14px;font-size:14px;font-weight:700;color:var(--ink);
+  text-decoration:none;cursor:pointer;
+}
+.ai-btn:hover{background:var(--marker)}
+
+/* ---------- תוכן ושאלות נפוצות ---------- */
+.seo-content{max-width:800px;margin:44px auto 0}
+.seo-content section{background:var(--card);border:1.5px solid var(--card-b);border-radius:16px;
+  box-shadow:0 6px 22px rgba(31,44,69,.06);padding:20px 24px;margin-top:18px}
+.seo-content h2{font-size:20px;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+.seo-content p,.seo-content li{font-size:15.5px;line-height:1.75}
+.seo-content p{margin:0 0 8px}
+.seo-content details{border-bottom:1.5px solid var(--line);padding:10px 0}
+.seo-content details:last-child{border-bottom:none}
+.seo-content summary{font-weight:700;font-size:16px;cursor:pointer}
+.seo-content details p{margin:8px 4px 0;color:var(--muted)}
+
+footer{margin-top:40px;text-align:center;color:var(--muted);font-size:14px}
+footer a{color:var(--blue);font-weight:600}
+
+#toast{
+  position:fixed;bottom:24px;right:50%;transform:translateX(50%);
+  background:var(--ink);color:#fff;border-radius:999px;padding:10px 22px;font-size:15px;
+  opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:50;max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- הדפסה ---------- */
+@media print{
+  body{background:#fff}
+  body::after{display:none}
+  .no-print{display:none!important}
+  .wrap{padding:0;max-width:none}
+  main.app{display:block}
+  .panel{border:none;box-shadow:none;padding:0}
+  .sheet{border:none;border-radius:0;padding:0}
+  .grid{width:100%;max-width:16.5cm;font-size:calc(10cm / var(--n))!important}
+  .cell{border-color:#9AA7BC}
+  .chip{cursor:default}
+  body.print-sol .solution-sheet{display:block;page-break-before:always}
+  .sheet h2{font-size:26pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top no-print">
+  <div class="logo" aria-hidden="true">
+    <span>ת</span><span class="mark">פ</span><span>ז</span><span>ו</span><span>ר</span><span>ת</span>
+  </div>
+  <h1 class="sr-only">מחולל תפזורות</h1>
+  <p class="tag">מדביקים רשימת מילים — מקבלים דף עבודה מוכן להדפסה, כולל פתרון.</p>
+  <a class="help-link" href="help.html">📘 מדריך שימוש + פרומפט מוכן ל-AI</a>
+</header>
+
+<main class="app">
+
+  <!-- ===== הגדרות ===== -->
+  <section class="panel no-print" aria-label="הגדרות התפזורת">
+    <div class="field">
+      <label for="title">כותרת התפזורת</label>
+      <input type="text" id="title" placeholder="למשל: חגי ישראל">
+    </div>
+
+    <div class="field">
+      <label for="words">רשימת מילים</label>
+      <textarea id="words" placeholder="הדביקו כאן רשימת מילים — מילה בכל שורה או מופרדות בפסיקים.
+
+אפשר גם להדביק תשובה מ-ChatGPT / Gemini בפורמט:
+כותרת: חגי ישראל
+גודל: 20
+מילים: פסח, סוכות, חנוכה..."></textarea>
+      <div class="hint">הדבקה חכמה: המערכת מזהה לבד רשימה פשוטה, פורמט „כותרת / גודל / מילים” או JSON.
+      <a href="help.html">איך מייצרים רשימה עם AI? →</a></div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="size">גודל הטבלה</label>
+        <select id="size"><option value="auto">אוטומטי (לפי המילים)</option></select>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>כיווני מילים</legend>
+      <div class="checks">
+        <label><input type="checkbox" id="dirH" checked> אופקי</label>
+        <label><input type="checkbox" id="dirV" checked> אנכי</label>
+        <label><input type="checkbox" id="dirD" checked> אלכסוני</label>
+        <label><input type="checkbox" id="dirR"> גם מילים הפוכות</label>
+      </div>
+    </fieldset>
+
+    <div class="btns">
+      <button class="primary" id="btnGen">צור תפזורת</button>
+      <button class="ghost" id="btnShuffle" title="פריסה חדשה עם אותן מילים">🎲 ערבוב</button>
+    </div>
+    <div class="btns">
+      <button class="ghost small" id="btnSample">טען דוגמה</button>
+      <button class="ghost small" id="btnClear">נקה הכול</button>
+    </div>
+
+    <div id="msg" aria-live="polite"></div>
+
+    <div class="ai-share" id="aiShare">
+      <h3>🤖 אין רשימת מילים? בקשו מ-AI</h3>
+      <p>כותבים נושא, לוחצים על הכלי המועדף — והפרומפט ייפתח שם מוכן. את התשובה מדביקים כאן.</p>
+      <div class="field" style="margin-bottom:0">
+        <label class="sr-only" for="aiTopic">נושא התפזורת</label>
+        <input type="text" id="aiTopic" placeholder="נושא — למשל: חגי ישראל">
+      </div>
+      <div class="ai-btns" id="aiBtns">
+        <a class="ai-btn" data-ai="chatgpt" href="#" target="_blank" rel="noopener">ChatGPT</a>
+        <a class="ai-btn" data-ai="claude" href="#" target="_blank" rel="noopener">Claude</a>
+        <a class="ai-btn" data-ai="gemini" href="#" target="_blank" rel="noopener">Gemini</a>
+        <a class="ai-btn" data-ai="grok" href="#" target="_blank" rel="noopener">Grok</a>
+        <a class="ai-btn" data-ai="perplexity" href="#" target="_blank" rel="noopener">Perplexity</a>
+        <button type="button" class="ai-btn" id="btnCopyPrompt">📋 העתקת הפרומפט</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== תצוגה ===== -->
+  <section class="panel" aria-label="דף העבודה">
+    <div class="toolbar no-print">
+      <button class="small ghost" id="btnSol" aria-pressed="false">🖍️ הצג פתרון</button>
+      <span class="sp"></span>
+      <label><input type="checkbox" id="printSol"> לצרף דף פתרון להדפסה</label>
+      <button class="small" id="btnPrint">🖨️ הדפסה</button>
+    </div>
+
+    <div id="sheet" class="sheet">
+      <div class="empty" id="emptyState">
+        <b>עוד אין תפזורת 🙂</b>
+        מדביקים רשימת מילים בצד, לוחצים „צור תפזורת”,<br>וכאן יופיע דף עבודה מוכן להדפסה.
+      </div>
+      <div id="sheetBody" hidden>
+        <h2 id="sheetTitle">תפזורת</h2>
+        <div class="meta-line" aria-hidden="true"><span>שם: </span><span>תאריך: </span></div>
+        <div class="grid" id="grid"></div>
+        <div class="bank">
+          <h3>מחסן המילים</h3>
+          <div class="chips" id="bank"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- דף פתרון (מודפס בלבד) -->
+    <div id="solSheet" class="sheet solution-sheet show-sol" aria-hidden="true">
+      <h2 id="solTitle">פתרון</h2>
+      <div class="grid" id="gridSol"></div>
+    </div>
+  </section>
+</main>
+
+<div class="seo-content no-print">
+  <section>
+    <h2>מה זה מחולל תפזורות?</h2>
+    <p>תפזורת (Word Search) היא חידת מילים אהובה: טבלת אותיות שבתוכה מוסתרות מילים בכיוונים שונים —
+    אופקי, אנכי ואלכסוני. המחולל הופך כל רשימת מילים לדף עבודה מוכן להדפסה תוך שניות:
+    טבלת אותיות, מחסן מילים ודף פתרון נפרד.</p>
+    <p>הכלי מתאים למורים, לגננות ולהורים — לשיעורי עברית, לחגים, לימי הולדת ולכל נושא לימודי.
+    אפשר לבחור גודל טבלה (8×8 עד 30×30), כיווני מילים, ואפילו מילים הפוכות לאתגר נוסף.
+    נתמכות גם תפזורות באנגלית — פשוט מדביקים מילים באנגלית.</p>
+  </section>
+  <section>
+    <h2>שאלות נפוצות</h2>
+    <details>
+      <summary>מה זו תפזורת?</summary>
+      <p>טבלת אותיות שבה מוסתרות מילים בכיוונים שונים. המשימה: למצוא את כל המילים מרשימת
+      „מחסן המילים”. המחולל יוצר את הטבלה אוטומטית מכל רשימת מילים שתדביקו.</p>
+    </details>
+    <details>
+      <summary>האם המחולל חינמי?</summary>
+      <p>כן, לגמרי. הכול רץ בדפדפן — בלי הרשמה, בלי שרת ובלי שמירת מידע.</p>
+    </details>
+    <details>
+      <summary>איך מכינים רשימת מילים עם AI כמו ChatGPT?</summary>
+      <p>כותבים נושא בתיבת ה-AI שבצד ההגדרות ולוחצים על ChatGPT, Claude, Gemini, Grok או
+      Perplexity — הפרומפט נפתח שם מוכן לשליחה. את התשובה מדביקים במחולל, והמערכת מזהה לבד
+      את הכותרת, הגודל והמילים. <a href="help.html">למדריך המלא ←</a></p>
+    </details>
+    <details>
+      <summary>האם אפשר להדפיס עם פתרון?</summary>
+      <p>כן. מסמנים „לצרף דף פתרון להדפסה” ולוחצים הדפסה — הפתרון יודפס בעמוד נפרד.
+      מחלון ההדפסה אפשר גם לשמור כ-PDF.</p>
+    </details>
+  </section>
+</div>
+
+<footer class="no-print">
+  כלי חינמי, עובד כולו בדפדפן — בלי שרת ובלי שמירת מידע ·
+  <a href="help.html">מדריך שימוש ופרומפט ל-AI</a>
+</footer>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   חלק א' — לוגיקה טהורה (ניתנת לבדיקה ללא דפדפן)
+   ========================================================= */
+const FINAL_MAP = {'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const HEB_ALPHA = 'אבגדהוזחטיכלמנסעפצקרשת';
+const ENG_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+function stripNiqqud(s){ return s.replace(/[\u0591-\u05C7]/g,''); }
+
+function cleanDisplayWord(raw){
+  return String(raw)
+    .replace(/^\s*(?:[-*•·]|\d+\s*[.)\-:]?)\s*/,'')  /* מספור ותבליטים */
+    .replace(/["'`״׳]/g,'')                           /* גרשיים */
+    .replace(/[.,;:!?]+$/,'')
+    .trim();
+}
+
+function toLetters(display){
+  const s = stripNiqqud(display).replace(/[^A-Za-zא-ת]/g,'').toUpperCase();
+  return [...s].map(ch => FINAL_MAP[ch] || ch);
+}
+
+/* מזהה: JSON / פורמט "כותרת:/גודל:/מילים:" / רשימה פשוטה */
+function parseInput(text){
+  const out = {title:null, size:null, words:[], smart:false};
+  const t = String(text||'').trim();
+  if(!t) return out;
+
+  if(/^[\[{]/.test(t)){
+    try{
+      const j = JSON.parse(t);
+      if(Array.isArray(j)){ out.words = j.map(String); }
+      else{
+        out.title = j.title || j['כותרת'] || null;
+        const sz = parseInt(j.size || j['גודל'], 10);
+        if(sz) out.size = sz;
+        const w = j.words || j['מילים'];
+        if(Array.isArray(w)) out.words = w.map(String);
+      }
+      if(out.words.length){ out.smart = true; return finalizeParse(out); }
+    }catch(e){ /* לא JSON — ממשיכים */ }
+  }
+
+  const rest = [];
+  for(const line of t.split(/\r?\n/)){
+    const l = line.trim();
+    let m;
+    if((m = l.match(/^(?:כותרת|שם|נושא|title|topic)\s*[:：]\s*(.+)$/i))){ out.title = m[1].trim(); out.smart = true; continue; }
+    if((m = l.match(/^(?:גודל|size)\s*[:：]\s*(\d+)/i))){ out.size = parseInt(m[1],10); out.smart = true; continue; }
+    if((m = l.match(/^(?:מילים|words)\s*[:：]\s*(.*)$/i))){ out.smart = true; if(m[1]) rest.push(m[1]); continue; }
+    if(l) rest.push(l);
+  }
+  out.words = rest.join('\n').split(/[\n,;،]+/);
+  return finalizeParse(out);
+}
+
+function finalizeParse(out){
+  const seen = new Set(); const words = [];
+  for(const raw of out.words){
+    const display = cleanDisplayWord(raw);
+    if(!display) continue;
+    const letters = toLetters(display);
+    const key = letters.join('');
+    if(letters.length >= 2 && !seen.has(key)){
+      seen.add(key);
+      words.push({display, letters});
+    }
+  }
+  out.words = words;
+  return out;
+}
+
+function detectLang(words){
+  let heb=0, lat=0;
+  for(const w of words) for(const ch of w.letters){
+    if(ch >= 'א' && ch <= 'ת') heb++; else lat++;
+  }
+  return lat > heb ? 'en' : 'he';
+}
+
+function autoSize(words){
+  if(!words.length) return 12;
+  const longest = Math.max(...words.map(w=>w.letters.length));
+  const total = words.reduce((s,w)=>s+w.letters.length,0);
+  return Math.min(30, Math.max(10, longest, Math.ceil(Math.sqrt(total*2.2))));
+}
+
+function activeDirs(opts){
+  let ds = [];
+  if(opts.h) ds.push([0,1]);
+  if(opts.v) ds.push([1,0]);
+  if(opts.d) ds.push([1,1],[1,-1]);
+  if(!ds.length) ds.push([0,1]);
+  if(opts.rev) ds = ds.concat(ds.map(([r,c])=>[-r,-c]));
+  return ds;
+}
+
+function fits(grid, size, r, c, dr, dc, letters){
+  const cells = [];
+  for(let i=0;i<letters.length;i++){
+    const rr = r + dr*i, cc = c + dc*i;
+    if(rr<0 || cc<0 || rr>=size || cc>=size) return null;
+    const cur = grid[rr][cc];
+    if(cur !== null && cur !== letters[i]) return null;
+    cells.push([rr,cc]);
+  }
+  return cells;
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j = (Math.random()*(i+1))|0;
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function findSpot(grid, size, letters, dirs){
+  const L = letters.length;
+  for(let a=0;a<250;a++){
+    const [dr,dc] = dirs[(Math.random()*dirs.length)|0];
+    const rMin = dr<0 ? L-1 : 0, rMax = dr>0 ? size-L : size-1;
+    const cMin = dc<0 ? L-1 : 0, cMax = dc>0 ? size-L : size-1;
+    if(rMax<rMin || cMax<cMin) continue;
+    const r = rMin + ((Math.random()*(rMax-rMin+1))|0);
+    const c = cMin + ((Math.random()*(cMax-cMin+1))|0);
+    const cells = fits(grid,size,r,c,dr,dc,letters);
+    if(cells) return cells;
+  }
+  const all = [];
+  for(const [dr,dc] of dirs)
+    for(let r=0;r<size;r++)
+      for(let c=0;c<size;c++) all.push([r,c,dr,dc]);
+  shuffle(all);
+  for(const [r,c,dr,dc] of all){
+    const cells = fits(grid,size,r,c,dr,dc,letters);
+    if(cells) return cells;
+  }
+  return null;
+}
+
+function generatePuzzle(words, size, opts){
+  const dirs = activeDirs(opts);
+  let best = null;
+  for(let t=0;t<25;t++){
+    const grid = Array.from({length:size}, ()=>Array(size).fill(null));
+    const placed = [], unplaced = [];
+    const order = [...words].sort((a,b)=>b.letters.length - a.letters.length);
+    for(const w of order){
+      if(w.letters.length > size){ unplaced.push(w); continue; }
+      const cells = findSpot(grid, size, w.letters, dirs);
+      if(cells){
+        cells.forEach(([r,c],i)=>{ grid[r][c] = w.letters[i]; });
+        placed.push({display:w.display, letters:w.letters, cells});
+      }else unplaced.push(w);
+    }
+    if(!best || placed.length > best.placed.length) best = {grid, placed, unplaced};
+    if(best.unplaced.length === 0) break;
+  }
+  const lang = detectLang(words);
+  const alpha = lang === 'en' ? ENG_ALPHA : HEB_ALPHA;
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++)
+    if(best.grid[r][c] === null) best.grid[r][c] = alpha[(Math.random()*alpha.length)|0];
+  return {grid:best.grid, placed:best.placed, unplaced:best.unplaced, size, lang};
+}
+
+const SITE_URL = 'https://tifzoret.x-technologies.co.il/';
+
+/* בניית פרומפט מוכן ל-AI, עם או בלי נושא */
+function buildAiPrompt(topic){
+  const t = String(topic||'').trim() || '[כתבו כאן נושא — למשל: חגי ישראל]';
+  return 'צור עבורי רשימת מילים לתפזורת (Word Search) בעברית.\n\n' +
+    'נושא: ' + t + '\n' +
+    'מספר מילים: 20\n' +
+    'גודל הטבלה: 15x15\n\n' +
+    'החזר אך ורק את הפלט בפורמט הבא, בלי הסברים לפני או אחרי:\n\n' +
+    'כותרת: <כותרת קצרה לתפזורת>\n' +
+    'גודל: <מספר אחד, למשל 15>\n' +
+    'מילים: <מילה1>, <מילה2>, <מילה3>, ...\n\n' +
+    'כללים חשובים:\n' +
+    '1. כל המילים בעברית, ללא ניקוד וללא גרשיים.\n' +
+    '2. אורך כל מילה (בלי רווחים) לא יעלה על גודל הטבלה.\n' +
+    '3. מותר צירוף של שתי מילים (הרווח יוסר אוטומטית).\n' +
+    '4. בלי מילים כפולות, ובלי מילה שמוכלת בתוך מילה אחרת.\n' +
+    '5. רק מילים שקשורות ישירות לנושא.\n\n' +
+    'לסיום, הזכר למשתמש להדביק את התשובה במחולל התפזורות: ' + SITE_URL;
+}
+
+/* כלי AI שתומכים בפתיחת פרומפט דרך פרמטר q בכתובת */
+const AI_SERVICES = {
+  chatgpt:    q => 'https://chatgpt.com/?q=' + encodeURIComponent(q),
+  claude:     q => 'https://claude.ai/new?q=' + encodeURIComponent(q),
+  gemini:     q => 'https://gemini.google.com/app?q=' + encodeURIComponent(q),
+  grok:       q => 'https://grok.com/?q=' + encodeURIComponent(q),
+  perplexity: q => 'https://www.perplexity.ai/search?q=' + encodeURIComponent(q)
+};
+
+/* =========================================================
+   חלק ב' — ממשק
+   ========================================================= */
+if (typeof document !== 'undefined') (function(){
+  const $ = id => document.getElementById(id);
+  const els = {
+    title:$('title'), words:$('words'), size:$('size'),
+    dirH:$('dirH'), dirV:$('dirV'), dirD:$('dirD'), dirR:$('dirR'),
+    gen:$('btnGen'), shuffle:$('btnShuffle'), sample:$('btnSample'), clear:$('btnClear'),
+    msg:$('msg'), sheet:$('sheet'), sheetBody:$('sheetBody'), emptyState:$('emptyState'),
+    sheetTitle:$('sheetTitle'), grid:$('grid'), bank:$('bank'),
+    solSheet:$('solSheet'), solTitle:$('solTitle'), gridSol:$('gridSol'),
+    btnSol:$('btnSol'), printSol:$('printSol'), btnPrint:$('btnPrint'), toast:$('toast')
+  };
+  let current = null;
+
+  /* אפשרויות גודל 8–30 */
+  for(let n=8;n<=30;n++){
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n + '×' + n;
+    els.size.appendChild(o);
+  }
+
+  function toast(txt){
+    els.toast.textContent = txt;
+    els.toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(()=>els.toast.classList.remove('show'), 2600);
+  }
+
+  function applySmart(parsed, silent){
+    if(parsed.title) els.title.value = parsed.title;
+    if(parsed.size){
+      const s = Math.min(30, Math.max(8, parsed.size));
+      els.size.value = String(s);
+    }
+    if(parsed.smart && parsed.words.length){
+      els.words.value = parsed.words.map(w=>w.display).join('\n');
+      if(!silent) toast('✓ זוהה פורמט חכם: ' + parsed.words.length + ' מילים' + (parsed.size ? ' · טבלה ' + parsed.size + '×' + parsed.size : ''));
+    }
+    return parsed;
+  }
+
+  els.words.addEventListener('paste', ()=>{
+    setTimeout(()=>{ applySmart(parseInput(els.words.value), false); }, 30);
+  });
+
+  function fitFonts(){
+    document.querySelectorAll('.grid').forEach(g=>{
+      const n = parseInt(g.style.getPropertyValue('--n'),10);
+      if(!n || !g.clientWidth) return;
+      g.style.fontSize = Math.max(7, Math.min(26, Math.floor(g.clientWidth/n*0.58))) + 'px';
+    });
+  }
+  window.addEventListener('resize', fitFonts);
+
+  function buildGrid(container, puz, withSol){
+    container.innerHTML = '';
+    container.style.setProperty('--n', puz.size);
+    container.dir = puz.lang === 'en' ? 'ltr' : 'rtl';
+    const owners = {};
+    puz.placed.forEach((p,i)=>p.cells.forEach(([r,c])=>{
+      const k = r+'_'+c;
+      (owners[k] = owners[k] || []).push(i);
+    }));
+    const frag = document.createDocumentFragment();
+    for(let r=0;r<puz.size;r++){
+      for(let c=0;c<puz.size;c++){
+        const d = document.createElement('div');
+        d.className = 'cell';
+        d.textContent = puz.grid[r][c];
+        const k = r+'_'+c;
+        if(owners[k]){
+          d.classList.add('sol');
+          d.dataset.w = owners[k].join(' ');
+        }
+        frag.appendChild(d);
+      }
+    }
+    container.appendChild(frag);
+    if(withSol) container.classList.add('show-sol');
+  }
+
+  function render(){
+    const p = current;
+    els.emptyState.hidden = true;
+    els.sheetBody.hidden = false;
+    const title = els.title.value.trim() || 'תפזורת';
+    els.sheetTitle.textContent = title;
+    els.solTitle.textContent = 'פתרון — ' + title;
+    document.title = title + ' — מחולל תפזורות';
+
+    buildGrid(els.grid, p, false);
+    buildGrid(els.gridSol, p, true);
+
+    els.bank.innerHTML = '';
+    p.placed.forEach((w,i)=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = w.display;
+      b.setAttribute('aria-pressed','false');
+      b.title = 'לחיצה מסמנת את המילה בטבלה';
+      b.addEventListener('click', ()=>{
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        els.grid.querySelectorAll('.cell[data-w]').forEach(cell=>{
+          if(cell.dataset.w.split(' ').includes(String(i)))
+            cell.classList.toggle('hl', on || anyOtherOwnerOn(cell, i));
+        });
+      });
+      els.bank.appendChild(b);
+    });
+
+    function anyOtherOwnerOn(cell, skip){
+      const ids = cell.dataset.w.split(' ');
+      const chips = els.bank.querySelectorAll('.chip');
+      return ids.some(id => id != skip && chips[id] && chips[id].getAttribute('aria-pressed') === 'true');
+    }
+
+    let m = '<div class="ok">הוצבו ' + p.placed.length + ' מתוך ' + (p.placed.length + p.unplaced.length) +
+            ' מילים · טבלה ' + p.size + '×' + p.size + '</div>';
+    if(p.unplaced.length){
+      m += '<div class="warn">⚠️ לא נכנסו: <b>' + p.unplaced.map(w=>w.display).join(', ') +
+           '</b><br>נסו להגדיל את הטבלה, להפעיל עוד כיוונים או ללחוץ „ערבוב”.</div>';
+    }
+    els.msg.innerHTML = m;
+    fitFonts();
+  }
+
+  function doGenerate(){
+    const parsed = applySmart(parseInput(els.words.value), true);
+    const words = parsed.words;
+    if(!words.length){
+      els.msg.innerHTML = '<div class="err">לא נמצאו מילים. הדביקו רשימה — מילה בכל שורה או מופרדות בפסיקים.</div>';
+      return;
+    }
+    const size = els.size.value === 'auto' ? autoSize(words) : parseInt(els.size.value,10);
+    const tooLong = words.filter(w=>w.letters.length > size);
+    const opts = {h:els.dirH.checked, v:els.dirV.checked, d:els.dirD.checked, rev:els.dirR.checked};
+    current = generatePuzzle(words, size, opts);
+    els.btnSol.setAttribute('aria-pressed','false');
+    els.btnSol.textContent = '🖍️ הצג פתרון';
+    els.sheet.classList.remove('show-sol');
+    render();
+    if(tooLong.length && els.size.value !== 'auto'){
+      toast('יש מילים ארוכות מ-' + size + ' אותיות — נסו טבלה גדולה יותר');
+    }
+  }
+
+  els.gen.addEventListener('click', doGenerate);
+  els.shuffle.addEventListener('click', ()=>{ if(els.words.value.trim()) doGenerate(); });
+  els.title.addEventListener('keydown', e=>{ if(e.key==='Enter') doGenerate(); });
+
+  els.btnSol.addEventListener('click', ()=>{
+    const on = els.btnSol.getAttribute('aria-pressed') !== 'true';
+    els.btnSol.setAttribute('aria-pressed', on ? 'true' : 'false');
+    els.btnSol.textContent = on ? '🙈 הסתר פתרון' : '🖍️ הצג פתרון';
+    els.sheet.classList.toggle('show-sol', on);
+  });
+
+  els.printSol.addEventListener('change', ()=>{
+    document.body.classList.toggle('print-sol', els.printSol.checked);
+  });
+
+  els.btnPrint.addEventListener('click', ()=>{
+    if(!current){ toast('קודם יוצרים תפזורת 🙂'); return; }
+    window.print();
+  });
+
+  els.clear.addEventListener('click', ()=>{
+    els.title.value = ''; els.words.value = ''; els.size.value = 'auto';
+    els.msg.innerHTML = ''; current = null;
+    els.sheetBody.hidden = true; els.emptyState.hidden = false;
+    document.title = 'מחולל תפזורות — יוצרים דף עבודה בהדבקה אחת';
+  });
+
+  /* ---- בקשת רשימה מ-AI ---- */
+  const aiTopic = $('aiTopic');
+  const aiLinks = document.querySelectorAll('#aiBtns a[data-ai]');
+  function refreshAiLinks(){
+    const prompt = buildAiPrompt(aiTopic.value);
+    aiLinks.forEach(a => { a.href = AI_SERVICES[a.dataset.ai](prompt); });
+  }
+  refreshAiLinks();
+  aiTopic.addEventListener('input', refreshAiLinks);
+  $('btnCopyPrompt').addEventListener('click', async ()=>{
+    try{
+      await navigator.clipboard.writeText(buildAiPrompt(aiTopic.value));
+      toast('✓ הפרומפט הועתק — הדביקו אותו בכלי ה-AI המועדף');
+    }catch(e){
+      toast('ההעתקה נחסמה — אפשר להעתיק מהמדריך');
+    }
+  });
+
+  els.sample.addEventListener('click', ()=>{
+    els.words.value = 'כותרת: חגי ישראל\nגודל: 15\nמילים: ראש השנה, יום כיפור, סוכות, שמחת תורה, חנוכה, טו בשבט, פורים, פסח, לג בעומר, שבועות, שופר, לולב, אתרוג, סביבון, מגילה, מצה, אפיקומן, חרוסת, סופגניה, הגדה';
+    applySmart(parseInput(els.words.value), true);
+    doGenerate();
+    toast('נטענה דוגמה: חגי ישראל 🎉');
+  });
+})();
+</script>
+</body>
+</html>
