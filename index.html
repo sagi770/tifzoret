@@ -797,10 +797,12 @@ if (typeof document !== 'undefined') (function(){
     let m = '<div class="ok">הוצבו ' + p.placed.length + ' מתוך ' + (p.placed.length + p.unplaced.length) +
             ' מילים · טבלה ' + p.size + '×' + p.size + '</div>';
     if(p.unplaced.length){
-      m += '<div class="warn">⚠️ לא נכנסו: <b>' + p.unplaced.map(w=>w.display).join(', ') +
-           '</b><br>נסו להגדיל את הטבלה, להפעיל עוד כיוונים או ללחוץ „ערבוב”.</div>';
+      m += '<div class="warn">⚠️ לא נכנסו: <b></b>' +
+           '<br>נסו להגדיל את הטבלה, להפעיל עוד כיוונים או ללחוץ „ערבוב”.</div>';
     }
     els.msg.innerHTML = m;
+    /* המילים הגיעו מהמשתמש — נכנסות כטקסט, לא כ-HTML */
+    if(p.unplaced.length) els.msg.querySelector('.warn b').textContent = p.unplaced.map(w=>w.display).join(', ');
     fitFonts();
   }
 

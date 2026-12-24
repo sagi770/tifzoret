@@ -162,6 +162,14 @@ test('English word list flips the grid to LTR', async ({ page }) => {
   await expect(page.locator('#grid')).toHaveAttribute('dir', 'ltr');
 });
 
+test('a word that does not fit is shown the way it was typed, never as HTML', async ({ page }) => {
+  await page.selectOption('#size', '8');
+  await page.fill('#words', 'שמש\n<i id=injected>longerthaneight</i>');
+  await page.click('#btnGen');
+  await expect(page.locator('#msg .warn b')).toHaveText('<i id=injected>longerthaneight</i>');
+  await expect(page.locator('#injected')).toHaveCount(0);
+});
+
 /* ---------- one-page print fit ---------- */
 
 // A4 content height minus @page margins (1cm each) minus the safety allowance, in CSS px
