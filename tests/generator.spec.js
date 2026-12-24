@@ -165,7 +165,7 @@ test('English word list flips the grid to LTR', async ({ page }) => {
 /* ---------- one-page print fit ---------- */
 
 // A4 content height minus @page margins (1cm each) minus the safety allowance, in CSS px
-const PAGE_BUDGET_PX = (27.7 - 0.5) * 96 / 2.54;
+const PAGE_BUDGET_PX = (27.7 - 1.2) * 96 / 2.54;
 
 /** Replaces window.print with a stub that fires the before/afterprint events,
  *  so the fit logic runs end-to-end without opening a real print dialog. */
@@ -216,6 +216,25 @@ test('20 holiday words are scaled to fit a single printed page', async ({ page }
     return h;
   });
   expect(height).toBeLessThanOrEqual(PAGE_BUDGET_PX);
+});
+
+test('printing the same worksheet again picks the same scale', async ({ page }) => {
+  await page.click('#btnSample');
+  await expect(page.locator('#sheetBody')).toBeVisible();
+  // a page that is a little too short for the sample at its full size
+  await page.evaluate(() => { PRINT_FIT.pageHeightCm = 22; });
+  await stubPrint(page);
+  await page.click('#btnPrint');
+  await expect(page.locator('body')).toHaveAttribute('data-print-scale', /^[1-3]$/);
+  const first = await page.locator('body').getAttribute('data-print-scale');
+  await page.click('#btnPrint');
+  await expect(page.locator('body')).toHaveAttribute('data-print-scale', first || '');
+});
+
+test('a worksheet that an iPhone would print on two pages is made smaller', async ({ page }) => {
+  // measured on iOS 27: at a layout width of 19cm, 26.5cm fit on an A4 page and 27cm do not
+  const picked = await page.evaluate(() => pickPrintScale(s => [27, 24, 21, 19][s] * 96 / 2.54));
+  expect(picked).toEqual({ step: 1, fits: true });
 });
 
 test('warns after printing when even the smallest scale overflows the page', async ({ page }) => {
