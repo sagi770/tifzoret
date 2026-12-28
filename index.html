@@ -596,6 +596,29 @@ function findSpot(grid, size, letters, dirs){
   return null;
 }
 
+/* האם התא (r,c), שקיבל עכשיו אות, סוגר חלון שקורא מילה מהרשימה ואינו מורכב רק מאותיות של מילים שהוצבו */
+function completesListedWord(grid, given, size, r, c, targets){
+  const dirs8 = [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+  for(const letters of targets){
+    const L = letters.length;
+    for(const [dr,dc] of dirs8){
+      for(let k=0;k<L;k++){
+        const sr = r - dr*k, sc = c - dc*k;
+        const er = sr + dr*(L-1), ec = sc + dc*(L-1);
+        if(sr<0 || sc<0 || sr>=size || sc>=size || er<0 || ec<0 || er>=size || ec>=size) continue;
+        let same = true, allGiven = true;
+        for(let i=0;i<L;i++){
+          const rr = sr + dr*i, cc = sc + dc*i;
+          if(grid[rr][cc] !== letters[i]){ same = false; break; }
+          if(!given[rr][cc]) allGiven = false;
+        }
+        if(same && !allGiven) return true;
+      }
+    }
+  }
+  return false;
+}
+
 function generatePuzzle(words, size, opts){
   const dirs = activeDirs(opts);
   let best = null;
@@ -616,8 +639,19 @@ function generatePuzzle(words, size, opts){
   }
   const lang = detectLang(words);
   const alpha = lang === 'en' ? ENG_ALPHA : HEB_ALPHA;
-  for(let r=0;r<size;r++) for(let c=0;c<size;c++)
-    if(best.grid[r][c] === null) best.grid[r][c] = alpha[(Math.random()*alpha.length)|0];
+  /* אותיות אקראיות שלא משלימות עותק נוסף של מילה מהרשימה, בכל 8 הכיוונים */
+  const given = best.grid.map(row => row.map(ch => ch !== null));
+  const targets = words.filter(w => w.letters.length >= 2 && w.letters.length <= size).map(w => w.letters);
+  for(let r=0;r<size;r++) for(let c=0;c<size;c++){
+    if(best.grid[r][c] !== null) continue;
+    const choices = shuffle([...alpha]);
+    let pick = choices[0];
+    for(const ch of choices){
+      best.grid[r][c] = ch;
+      if(!completesListedWord(best.grid, given, size, r, c, targets)){ pick = ch; break; }
+    }
+    best.grid[r][c] = pick;
+  }
   return {grid:best.grid, placed:best.placed, unplaced:best.unplaced, size, lang};
 }
 

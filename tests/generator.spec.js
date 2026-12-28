@@ -266,3 +266,64 @@ test('print-solution checkbox appends the solution sheet in print', async ({ pag
   await page.uncheck('#printSol');
   await expect(page.locator('body')).not.toHaveClass(/print-sol/);
 });
+
+// Random filler letters must not spell a second copy of a listed word (issue #2).
+// A copy counts when it uses at least one random letter; copies made only of placed letters are out of scope.
+async function countSecondCopies(page, list, size, runs) {
+  return page.evaluate(({ list, size, runs }) => {
+    const dirs8 = [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+    const words = parseInput(list).words;
+    let bad = 0;
+    for (let n = 0; n < runs; n++) {
+      const p = generatePuzzle(words, size, { h: true, v: true, d: true, rev: true });
+      const g = p.grid;
+      const placedCells = new Set();
+      for (const pl of p.placed) for (const [r, c] of pl.cells) placedCells.add(`${r},${c}`);
+      let found = false;
+      for (const w of words) {
+        const L = w.letters.length;
+        const spots = new Set(); // distinct sets of cells, so a palindrome's two readings count once
+        let fromRandom = false;
+        for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) for (const [dr, dc] of dirs8) {
+          const er = r + dr * (L - 1), ec = c + dc * (L - 1);
+          if (er < 0 || ec < 0 || er >= size || ec >= size) continue;
+          let same = true;
+          const cells = [];
+          for (let i = 0; i < L; i++) {
+            const rr = r + dr * i, cc = c + dc * i;
+            if (g[rr][cc] !== w.letters[i]) { same = false; break; }
+            cells.push(`${rr},${cc}`);
+          }
+          if (!same) continue;
+          const key = cells.sort().join('|');
+          if (spots.has(key)) continue;
+          spots.add(key);
+          if (cells.some(k => !placedCells.has(k))) fromRandom = true;
+        }
+        if (spots.size > 1 && fromRandom) found = true;
+      }
+      if (found) bad++;
+    }
+    return bad;
+  }, { list, size, runs });
+}
+
+test('random letters do not spell a second copy of a listed word', async ({ page }) => {
+  test.setTimeout(120000);
+  expect(await countSecondCopies(page, 'אמא, אבא, בית, כלב, חתול, דג, שמש, ירח, עץ, פרח, ים, חול', 12, 150)).toBe(0);
+  await page.click('#btnSample');
+  const example = await page.inputValue('#words');
+  if (example.trim()) expect(await countSecondCopies(page, example, 15, 150)).toBe(0);
+});
+
+test('a 30x30 puzzle with 60 words is still generated quickly', async ({ page }) => {
+  const ms = await page.evaluate(() => {
+    const list = Array.from({ length: 60 }, (_, i) => 'word' + String.fromCharCode(97 + (i % 26)) + String.fromCharCode(97 + Math.floor(i / 26))).join(', ');
+    const words = parseInput(list).words;
+    const t0 = performance.now();
+    for (let n = 0; n < 5; n++) generatePuzzle(words, 30, { h: true, v: true, d: true, rev: true });
+    return (performance.now() - t0) / 5;
+  });
+  console.log('avg ms for 30x30/60:', ms.toFixed(1));
+  expect(ms).toBeLessThan(1000);
+});
