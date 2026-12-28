@@ -292,6 +292,11 @@ body,[data-print-scale="0"]{--pr-title:26pt;--pr-grid-w:16.5cm;--pr-meta-fs:14px
   .chip{cursor:default;font-size:var(--pr-chip-fs);padding:var(--pr-chip-pad)}
   body.print-sol .solution-sheet{display:block;page-break-before:always}
   .sheet h2{font-size:var(--pr-title)}
+  /* The pupils' page is always printed clean: no solution marks, no clicked words, no message */
+  #sheet.show-sol .cell.sol{background:transparent;border-radius:0}
+  #sheet .cell.hl{background:transparent!important;border-radius:0}
+  #bank .chip[aria-pressed="true"]{background:#fff;text-decoration:none}
+  #toast{display:none!important}
 }
 </style>
 </head>
