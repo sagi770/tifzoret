@@ -266,3 +266,35 @@ test('print-solution checkbox appends the solution sheet in print', async ({ pag
   await page.uncheck('#printSol');
   await expect(page.locator('body')).not.toHaveClass(/print-sol/);
 });
+
+test('the printed pupils page is clean even if the solution or words were marked on screen', async ({ page }) => {
+  await page.click('#btnSample');
+  await page.click('#btnSol');
+  await expect(page.locator('#sheet')).toHaveClass(/show-sol/);
+  await page.locator('#bank .chip').first().click();
+  await expect(page.locator('#bank .chip').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => { const t = document.getElementById('toast'); t.textContent = 'msg'; t.classList.add('show'); });
+
+  const style = (sel, props) => page.locator(sel).first().evaluate((el, props) => {
+    const cs = getComputedStyle(el);
+    return Object.fromEntries(props.map(p => [p, cs[p]]));
+  }, props);
+  const plain = await style('#grid .cell:not(.sol)', ['backgroundColor', 'borderRadius']);
+  const plainChip = await style('#bank .chip[aria-pressed="false"]', ['backgroundColor', 'textDecorationLine']);
+
+  await page.emulateMedia({ media: 'print' });
+  expect(await style('#grid .cell.sol', ['backgroundColor', 'borderRadius'])).toEqual(plain);
+  expect(await style('#grid .cell.hl', ['backgroundColor', 'borderRadius'])).toEqual(plain);
+  // chips fade their background over .15s, so wait for the end state
+  await expect.poll(() => style('#bank .chip[aria-pressed="true"]', ['backgroundColor', 'textDecorationLine'])).toEqual(plainChip);
+  await expect(page.locator('#toast')).toBeHidden();
+  // the solution page keeps its marks
+  const solCell = await style('#gridSol .cell.sol', ['backgroundColor']);
+  expect(solCell.backgroundColor).not.toBe(plain.backgroundColor);
+
+  await page.emulateMedia({ media: 'screen' });
+  // on screen nothing changes after printing
+  expect((await style('#grid .cell.sol', ['backgroundColor'])).backgroundColor).not.toBe(plain.backgroundColor);
+  await expect(page.locator('#bank .chip').first()).toHaveCSS('text-decoration-line', 'line-through');
+  await expect(page.locator('#sheet')).toHaveClass(/show-sol/);
+});
