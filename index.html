@@ -480,7 +480,11 @@ function toLetters(display){
 /* מזהה: JSON / פורמט "כותרת:/גודל:/מילים:" / רשימה פשוטה */
 function parseInput(text){
   const out = {title:null, size:null, words:[], smart:false};
-  const t = String(text||'').trim();
+  let t = String(text||'').trim();
+  if(!t) return out;
+  /* תשובה שהועתקה מכלי AI: גדרות של בלוק קוד, הדגשות ותוויות מודגשות, ושורת הסיום עם כתובת האתר */
+  t = t.split(/\r?\n/).filter(l => !/^\s*(?:`{3,}|~{3,})/.test(l) && !l.includes('tifzoret.x-technologies.co.il')).join('\n');
+  t = t.replace(/\*\*/g, '').trim();
   if(!t) return out;
 
   if(/^[\[{]/.test(t)){

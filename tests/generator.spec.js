@@ -62,6 +62,27 @@ test('JSON input is parsed', async ({ page }) => {
   await expect(page.locator('#bank .chip')).toHaveCount(3);
 });
 
+// Answers copied from an AI tool (issue #1): closing line with the site address, code fences, bold labels.
+const AI_WORDS = ['שמש', 'ירח', 'מאדים', 'צדק', 'שבתאי'];
+const AI_BODY = 'כותרת: מערכת השמש\nגודל: 15\nמילים: שמש, ירח, מאדים, צדק, שבתאי';
+const AI_ANSWERS = {
+  'closing line': AI_BODY + '\n\nלסיום, הדביקו את התשובה במחולל התפזורות: https://tifzoret.x-technologies.co.il/',
+  'text code block': '```text\n' + AI_BODY + '\n```',
+  'json code block': '```json\n' + JSON.stringify({title: 'מערכת השמש', size: 15, words: AI_WORDS}) + '\n```',
+  'bold labels': '**כותרת:** מערכת השמש\n**גודל:** 15\n**מילים:** שמש, ירח, מאדים, צדק, שבתאי',
+};
+for (const [name, text] of Object.entries(AI_ANSWERS)) {
+  test(`copied AI answer is read cleanly: ${name}`, async ({ page }) => {
+    await page.fill('#words', text);
+    await page.click('#btnGen');
+    await expect(page.locator('#title')).toHaveValue('מערכת השמש');
+    await expect(page.locator('#size')).toHaveValue('15');
+    const chips = await page.locator('#bank .chip').allTextContents();
+    expect(chips.map(c => c.trim()).sort()).toEqual([...AI_WORDS].sort());
+    await expect(page.locator('#msg')).toContainText('הוצבו 5 מתוך 5');
+  });
+}
+
 test('final letters are normalized in the grid, original shown in bank', async ({ page }) => {
   await page.fill('#words', 'שלום');
   await page.click('#btnGen');
